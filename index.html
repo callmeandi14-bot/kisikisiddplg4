@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AURA OOP | Master C++ Method & Class</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* GLOBAL STYLE */
+        body {
+            font-family: 'Poppins', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(circle at 10% 20%, rgba(10, 15, 30, 0.95), rgba(5, 8, 18, 1));
+            color: #f0f3fc;
+            transition: all 0.3s;
+        }
+
+        /* LOGIN OVERLAY (fullscreen, modal cantik) */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+
+        .login-card {
+            background: rgba(18, 25, 45, 0.95);
+            border-radius: 2.5rem;
+            padding: 2rem 2rem 2.2rem;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 30px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 100, 150, 0.2), 0 0 15px rgba(255, 80, 120, 0.3);
+            border: 1px solid rgba(255, 140, 170, 0.5);
+            animation: floatIn 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        @keyframes floatIn {
+            0% { opacity: 0; transform: scale(0.96) translateY(30px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .login-card h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #FFB7C5, #FF8A9F);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .login-card p {
+            color: #b9c3e6;
+            margin-bottom: 1.8rem;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.3rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: #ffb7c2;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: #0f1422;
+            border: 1px solid #2d3450;
+            padding: 0.8rem 1rem;
+            border-radius: 2rem;
+            margin-top: 0.3rem;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #ff8aa5;
+            box-shadow: 0 0 8px rgba(255, 120, 150, 0.5);
+        }
+
+        .login-btn {
+            background: linear-gradient(95deg, #FF6F91, #FF4D6D);
+            border: none;
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 3rem;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(255, 70, 100, 0.4);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 70, 100, 0.5);
+        }
+
+        .error-msg {
+            color: #ff9eae;
+            font-size: 0.75rem;
+            margin-top: 0.8rem;
+            min-height: 30px;
+        }
+
+        /* MAIN WEBSITE (hidden awal) */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.8rem 1.5rem 3rem;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        /* Header */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .aura-badge {
+            background: rgba(255, 140, 170, 0.2);
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            padding: 0.3rem 1.4rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: 1px solid rgba(255, 120, 150, 0.5);
+            color: #ffc0cf;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #FFF0F0, #FFB7C5, #FF8AAE);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .subhead {
+            font-size: 1.1rem;
+            color: #bdc6e3;
+            max-width: 650px;
+            margin: 0.8rem auto 0;
+        }
+
+        /* GRID CARD */
+        .grid-wrap {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0 2rem;
+        }
+
+        .card {
+            background: rgba(12, 18, 32, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 1.6rem 1.8rem;
+            border: 1px solid rgba(255, 130, 160, 0.2);
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 18px -8px rgba(0, 0, 0, 0.4);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(255, 100, 130, 0.6);
+            box-shadow: 0 25px 30px -12px rgba(255, 80, 100, 0.2);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .card h3 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            letter-spacing: -0.3px;
+            background: linear-gradient(145deg, #FFD9E2, #FFADBF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .card p {
+            color: #cfd9fc;
+            line-height: 1.5;
+            margin: 0.8rem 0;
+            font-size: 0.95rem;
+        }
+
+        .code-mini {
+            background: #070b14;
+            padding: 0.6rem 0.9rem;
+            border-radius: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            border-left: 3px solid #ff809f;
+            color: #ffcfdd;
+            margin: 0.8rem 0;
+            overflow-x: auto;
+        }
+
+        .tag {
+            background: rgba(255, 100, 130, 0.18);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.7rem;
+            display: inline-block;
+            margin-right: 0.5rem;
+            margin-top: 0.4rem;
+            border: 1px solid rgba(255, 130, 150, 0.4);
+        }
+
+        .footer-glow {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 120, 150, 0.3);
+            font-size: 0.8rem;
+            color: #a9b2dc;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .grid-wrap { gap: 1rem; }
+            .card { padding: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE MANDATORY -->
+<div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+        <h2>⚡ AURA OOP ⚡</h2>
+        <p>login untuk unlock rangkuman method · class · enkapsulasi</p>
+        <div class="input-group">
+            <label>👤 USERNAME</label>
+            <input type="text" id="loginUsername" placeholder="kisikisi">
+        </div>
+        <div class="input-group">
+            <label>🔒 PASSWORD</label>
+            <input type="password" id="loginPassword" placeholder="•••••••">
+        </div>
+        <button class="login-btn" id="loginBtn">⟡ MASUK KE AURA ⟡</button>
+        <div class="error-msg" id="loginError"></div>
+    </div>
+</div>
+
+<!-- MAIN WEBSITE (rangkuman full) -->
+<div class="main-content" id="mainContent">
+    <div class="hero">
+        <div class="aura-badge">✨ CLASS :: METHOD :: OOP ADVANCED ✨</div>
+        <h1>🧠 Method · Class <br> & OOP Mastery</h1>
+        <div class="subhead">pemahaman mendalam Method (penulisan & fungsi), enkapsulasi, inheritance, object, private/public, induk & turunan — dilengkapi aura visual premium + RGB halus</div>
+    </div>
+
+    <div class="grid-wrap">
+        <!-- 1. METHOD (panjang + jelas) -->
+        <div class="card">
+            <div class="card-icon">⚙️📝</div>
+            <h3>Method dalam C++</h3>
+            <p><strong>✍️ Penulisan :</strong> Method adalah fungsi anggota class. Bisa ditulis <strong>inline</strong> (langsung di dalam class) atau <strong>eksternal</strong> menggunakan operator <code>::</code> di luar class. Contoh: <code>void Mobil::start() { }</code>.</p>
+            <p><strong>🎯 Fungsi :</strong> Memberikan perilaku pada objek, mengakses & memanipulasi data private, serta menjadi antarmuka utama. Tanpa method, class hanya wadah data mati. Method membuat objek hidup (bisa melakukan aksi seperti hitung, tampil, ubah status).</p>
+            <div class="code-mini">class Mahasiswa { <br>  public: void belajar() { cout << "belajar OOP"; } <br>};</div>
+            <div><span class="tag">method public</span><span class="tag">method private helper</span><span class="tag">akses data</span></div>
+        </div>
+
+        <!-- 2. ENKAPSULASI (detail panjang) -->
+        <div class="card">
+            <div class="card-icon">🔒📦</div>
+            <h3>Enkapsulasi</h3>
+            <p>Konsep membungkus data dan method dalam satu class, lalu menyembunyikan detail implementasi dari luar. Data dibuat <strong>private</strong>, dan dunia luar hanya bisa mengakses melalui method public (getter/setter). Enkapsulasi menjaga integritas data — contoh: setter bisa validasi (umur tidak negatif).</p>
+            <p><strong>Manfaat besar :</strong> keamanan data, modularitas, perubahan internal tidak merusak kode eksternal, dan lebih mudah maintenance. Inilah fondasi pertama OOP.</p>
+            <div class="code-mini">class Rekening {<br>  private: int saldo;<br>  public: void setSaldo(int s) { if(s>=0) saldo=s; }<br>};</div>
+            <span class="tag">data private</span><span class="tag">method public</span>
+        </div>
+
+        <!-- 3. PRIVATE & PUBLIC -->
+        <div class="card">
+            <div class="card-icon">🔑🌐</div>
+            <h3>Private vs Public</h3>
+            <p><strong>🔒 Private :</strong> anggota hanya bisa diakses dari dalam class yang sama. Cocok untuk data internal atau method helper yang tidak boleh dipanggil sembarangan. <br>
+            <strong>🌍 Public :</strong> bisa diakses dari mana saja (luar class, turunan, main function). Biasanya method antarmuka publik. Aturan terbaik: <em>data private, method public</em> sebagai gerbang aman.</p>
+            <div class="code-mini">private: string password;<br>public: bool auth(string pwd) { return pwd == password; }</div>
+            <span class="tag">enkapsulasi kuat</span><span class="tag">akses kontrol</span>
+        </div>
+
+        <!-- 4. INHERITANCE (induk dan turunan) panjang-->
+        <div class="card">
+            <div class="card-icon">🌳🧬</div>
+            <h3>Inheritance (Pewarisan)</h3>
+            <p><strong>Class Induk</strong> (base) : menyediakan atribut dan method umum. <strong>Class Turunan</strong> (derived) : mewarisi semua anggota public & protected, lalu bisa menambah atau mengoverride method. <br> <code>class Anak : public Induk</code> —> turunan memiliki semua perilaku induk tanpa menulis ulang. Ini meningkatkan reusability dan membuat relasi "is-a" (contoh: Kucing adalah Hewan).</p>
+            <p>Class turunan bisa mengakses member protected dari induk, tidak bisa mengakses private langsung (harus lewat method protected/public induk). Inheritance memudahkan perluasan fitur tanpa merusak kode lama.</p>
+            <div class="code-mini">class Kendaraan { public: void bergerak(); }; <br>class Mobil : public Kendaraan { public: void klakson(); };</div>
+            <span class="tag">induk</span><span class="tag">turunan</span><span class="tag">override</span>
+        </div>
+
+        <!-- 5. CLASS & OBJECT (panjang) -->
+        <div class="card">
+            <div class="card-icon">🏗️📦</div>
+            <h3>Class & Object</h3>
+            <p><strong>Class</strong> adalah blueprint / cetakan yang mendefinisikan atribut (data) dan method (perilaku). Tidak memakan memori sampai diinstansiasi. <strong>Object</strong> adalah wujud nyata dari class (instance). Contoh: <code>Motor yamaha;</code> -> object yamaha punya semua ciri dari class Motor. Fungsi class: mengorganisir kode, menerapkan OOP. Fungsi object: merepresentasikan entitas dunia nyata dalam program.</p>
+            <p>Setiap object punya state (nilai atribut) dan behavior (method). Object dapat berinteraksi dengan object lain lewat method publik.</p>
+            <div class="code-mini">class Lingkaran { public: double r; double luas(); };<br>Lingkaran L1; L1.r = 7;</div>
+            <span class="tag">cetakan vs wujud</span>
+        </div>
+
+        <!-- 6. OOP dan 4 PILAR (detail) -->
+        <div class="card">
+            <div class="card-icon">🧠✨</div>
+            <h3>OOP (Object Oriented)</h3>
+            <p>Paradigma pemrograman yang memandang program sebagai kumpulan objek yang saling berinteraksi, bukan sekadar fungsi linear. 4 pilar utama OOP: <strong>Enkapsulasi</strong> (menyembunyikan data), <strong>Inheritance</strong> (mewarisi sifat), <strong>Polimorfisme</strong> (banyak bentuk), <strong>Abstraksi</strong> (menyembunyikan kompleksitas).</p>
+            <p>OOP membuat kode lebih mudah dipelihara, reusable, dan memetakan solusi dari dunia nyata. Bahasa C++ mendukung penuh OOP, menjadikannya powerful untuk software besar.</p>
+            <div><span class="tag">4 pilar</span><span class="tag">reusability</span><span class="tag">modular</span></div>
+        </div>
+
+        <!-- 7. INDUK & TURUNAN (Pendalaman) -->
+        <div class="card">
+            <div class="card-icon">👨‍👧‍👦🧬</div>
+            <h3>Class Induk & Turunan</h3>
+            <p><strong>Induk (Base class)</strong> : class umum seperti "Hewan". <strong>Turunan (Derived class)</strong> : class spesifik seperti "Kucing", "Anjing". Turunan secara otomatis memiliki semua method non-private dari induk. Bisa juga menambahkan method baru (misal: <code>mengeong()</code>) atau mengubah perilaku method induk (override).</p>
+            <p>Konsep ini mendukung hierarki dan kode yang tidak berulang. Contoh : class "Elektronik" menjadi induk, class "Laptop" & "Smartphone" sebagai turunan dengan ciri khas masing-masing.</p>
+            <div class="code-mini">class Hewan { public: void bernafas(); };<br>class Burung : public Hewan { public: void terbang(); };</div>
+            <span class="tag">pewarisan</span><span class="tag">spesialisasi</span>
+        </div>
+    </div>
+
+    <div class="footer-glow">
+        🧬 AURA C++ | method (penulisan & fungsi) · enkapsulasi · inheritance | object & class fully explained <br>
+        login berhasil — nikmati rangkuman premium dengan sentuhan RGB elegan
+    </div>
+</div>
+
+<script>
+    // LOGIC LOGIN : username = kisikisi , password = kisikisi1
+    const overlay = document.getElementById('loginOverlay');
+    const mainApp = document.getElementById('mainContent');
+    const loginBtn = document.getElementById('loginBtn');
+    const userInput = document.getElementById('loginUsername');
+    const passInput = document.getElementById('loginPassword');
+    const errorSpan = document.getElementById('loginError');
+
+    function attemptLogin() {
+        const username = userInput.value.trim();
+        const password = passInput.value.trim();
+
+        if (username === "kisikisi" && password === "kisikisi1") {
+            // login success
+            if (overlay) {
+                overlay.style.opacity = "0";
+                setTimeout(() => {
+                    overlay.style.display = "none";
+                    if (mainApp) {
+                        mainApp.style.opacity = "1";
+                    }
+                }, 450);
+            }
+            errorSpan.innerHTML = "";
+        } else {
+            errorSpan.innerHTML = "❌ akses ditolak! username: kisikisi | password: kisikisi1";
+            // efek shake kecil
+            const card = document.querySelector('.login-card');
+            if(card){
+                card.style.transform = "translateX(6px)";
+                setTimeout(()=> card.style.transform = "", 120);
+            }
+        }
+    }
+
+    loginBtn.addEventListener('click', attemptLogin);
+    // optional enter key
+    const inputs = [userInput, passInput];
+    inputs.forEach(inp => {
+        inp.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') attemptLogin();
+        });
+    });
+
+    // pastikan main content awal tidak terlihat
+    if(mainApp) mainApp.style.opacity = "0";
+    if(overlay) overlay.style.display = "flex";
+</script>
+</body>
+</html>
